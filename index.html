@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#3B82F6" />
+    <meta
+      name="description"
+      content="Jornada Matemática — jogo leve e divertido de cálculo mental, dados e operações básicas."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Jornada Mat." />
+    <title>Jornada Matemática</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+    <div class="app-shell">
+      <!-- TELA 1: MAPA DA JORNADA -->
+      <section id="view-map" class="view view-map active" aria-label="Mapa da Jornada">
+        <header class="map-header">
+          <div class="brand">
+            <img src="./icons/icon.svg" alt="" class="brand-icon" width="44" height="44" />
+            <div>
+              <h1 class="brand-title">Jornada Matemática</h1>
+              <p class="brand-sub">Role os dados e limpe o tabuleiro!</p>
+            </div>
+          </div>
+          <div class="map-header-actions">
+            <div class="stars-pill" id="map-total-stars" aria-label="Total de estrelas">
+              <span class="star-icon" aria-hidden="true">★</span>
+              <span id="map-stars-count">0 / 12</span>
+            </div>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-open-settings"
+              aria-label="Configurações"
+              title="Configurações"
+            >
+              ⚙
+            </button>
+          </div>
+        </header>
+
+        <div id="free-mode-banner" class="free-mode-banner hidden">
+          Modo Livre ativo (Pais) — todas as fases liberadas
+        </div>
+
+        <main class="journey-main">
+          <div id="level-list" class="level-list" role="list"></div>
+        </main>
+
+        <footer class="map-footer">
+          <button type="button" id="btn-play-primary" class="btn-primary btn-play-hero">
+            Jogar Fase 1
+          </button>
+        </footer>
+      </section>
+
+      <!-- TELA 2: ARENA DE JOGO -->
+      <section id="view-game" class="view view-game" aria-label="Tabuleiro do Jogo">
+        <header class="game-header">
+          <button
+            type="button"
+            class="icon-btn"
+            id="btn-back-map"
+            aria-label="Voltar ao mapa"
+            title="Voltar ao mapa"
+          >
+            ←
+          </button>
+
+          <div class="game-title-wrap">
+            <span class="game-level-name" id="game-level-name">Fase 1 · Aquecimento</span>
+            <div class="game-stats-row">
+              <span class="rolls-pill" id="game-rolls-pill">Roladas: 0</span>
+              <span class="live-stars" id="game-live-stars" aria-label="Estrelas atuais">★★★</span>
+            </div>
+          </div>
+
+          <div class="game-header-actions">
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-restart"
+              aria-label="Reiniciar fase"
+              title="Reiniciar fase"
+            >
+              ↻
+            </button>
+            <button
+              type="button"
+              class="icon-btn"
+              id="btn-mute"
+              aria-label="Alternar som"
+              title="Alternar som"
+            >
+              🔊
+            </button>
+          </div>
+        </header>
+
+        <!-- Chave opcional exclusiva da Fase 3 (Dados 1-6 / Dados 1-9) -->
+        <div id="variant-bar" class="variant-bar hidden" role="group" aria-label="Tipo de dados da Fase 3">
+          <button type="button" class="variant-chip active" data-variant="default">
+            Dados 1–6
+          </button>
+          <button type="button" class="variant-chip" data-variant="d9">
+            Dados 1–9 · Tabuada 7–9
+          </button>
+        </div>
+
+        <!-- Grade do Tabuleiro -->
+        <main class="board-stage">
+          <div id="board-grid" class="board-grid" role="grid" aria-label="Tabuleiro de números"></div>
+        </main>
+
+        <!-- Barra de expressão e feedback educativo -->
+        <div id="feedback-bar" class="feedback-bar neutral" role="status" aria-live="polite">
+          Toque em <strong>Rolar Dados</strong> para começar!
+        </div>
+
+        <!-- Área do Polegar: Dados, Operações e Ações -->
+        <section class="control-dock" aria-label="Controles da jogada">
+          <div id="magic-banner" class="magic-banner hidden">
+            ✨ <strong>Dado Mágico ativo!</strong> Trave 1 dado para girar o(s) outro(s).
+          </div>
+
+          <div class="dice-row-wrap">
+            <div id="dice-tray" class="dice-tray" aria-label="Dados sorteados"></div>
+            <button
+              type="button"
+              id="btn-undo-step"
+              class="btn-undo hidden"
+              aria-label="Desfazer primeira etapa"
+            >
+              ↩ Desfazer
+            </button>
+          </div>
+
+          <div id="ops-row" class="ops-row" role="group" aria-label="Operações matemáticas"></div>
+
+          <div class="actions-row">
+            <button
+              type="button"
+              id="btn-hint"
+              class="btn-secondary btn-hint"
+              disabled
+              aria-label="Pedir dica"
+            >
+              💡 Dica
+            </button>
+            <button type="button" id="btn-roll" class="btn-primary btn-roll">
+              🎲 Rolar Dados
+            </button>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <!-- MODAL DE VITÓRIA -->
+    <div id="modal-victory" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="modal-card victory-card">
+        <div class="victory-stars" id="victory-stars" aria-label="Estrelas conquistadas">★★★</div>
+        <h2 id="victory-title" class="modal-title">Parabéns!</h2>
+        <p id="victory-subtitle" class="modal-subtitle">Você limpou o tabuleiro!</p>
+
+        <div class="victory-stats">
+          <div class="stat-box">
+            <span class="stat-label">Roladas válidas</span>
+            <strong class="stat-value" id="victory-rolls">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Melhor marca</span>
+            <strong class="stat-value" id="victory-best">0</strong>
+          </div>
+        </div>
+
+        <div id="victory-badges" class="victory-badges"></div>
+
+        <div class="modal-actions">
+          <button type="button" id="btn-next-level" class="btn-primary">
+            Próxima Fase →
+          </button>
+          <button type="button" id="btn-replay-level" class="btn-secondary">
+            Jogar de Novo
+          </button>
+          <button type="button" id="btn-victory-map" class="btn-ghost">
+            Voltar ao Mapa
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE CONFIGURAÇÕES (PAIS) -->
+    <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal-card settings-card">
+        <div class="modal-header-row">
+          <h2 id="settings-title" class="modal-title">Configurações</h2>
+          <button type="button" id="btn-close-settings" class="icon-btn" aria-label="Fechar">
+            ✕
+          </button>
+        </div>
+
+        <div class="settings-list">
+          <label class="setting-item">
+            <div>
+              <strong>Efeitos sonoros</strong>
+              <span>Sons leves ao rolar dados, acertar e vencer</span>
+            </div>
+            <input type="checkbox" id="toggle-sound" class="toggle-input" />
+          </label>
+
+          <label class="setting-item">
+            <div>
+              <strong>Modo Livre (Pais)</strong>
+              <span>Libera todas as fases sem precisar vencer em sequência</span>
+            </div>
+            <input type="checkbox" id="toggle-free-mode" class="toggle-input" />
+          </label>
+
+          <div class="setting-danger-box">
+            <div>
+              <strong>Reiniciar progresso</strong>
+              <span>Apaga recordes e volta para apenas a Fase 1 liberada</span>
+            </div>
+            <button type="button" id="btn-reset-progress" class="btn-danger-outline">
+              Reiniciar
+            </button>
+          </div>
+        </div>
+
+        <div id="reset-confirm-box" class="reset-confirm-box hidden">
+          <p>Tem certeza? Todas as estrelas e recordes serão apagados.</p>
+          <div class="reset-confirm-actions">
+            <button type="button" id="btn-reset-cancel" class="btn-secondary">Cancelar</button>
+            <button type="button" id="btn-reset-confirm" class="btn-danger">Apagar tudo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
